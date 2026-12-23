@@ -3,201 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>買取利益PRO</title>
+<title>買取利益PRO 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101114;color:#eee;
- font-family:-apple-system,BlinkMacSystemFont,sans-serif;
- padding:20px;
-}
-header{border-bottom:1px solid #393939;padding-bottom:18px}
-h1{color:#d6b76a;font-size:25px;margin:0}
-.sub{color:#888;font-size:12px;margin-top:6px}
-.container{max-width:650px;margin:auto}
-.card{
- background:#1c1d21;border:1px solid #333;
- border-radius:14px;padding:18px;margin-top:18px;
-}
-h2{font-size:16px;color:#d6b76a;margin:0 0 18px}
-label{display:block;font-size:13px;color:#aaa;margin:13px 0 6px}
-input{
- width:100%;padding:13px;border-radius:8px;
- border:1px solid #444;background:#111;color:white;
- font-size:16px;
-}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{
- width:100%;padding:14px;border:0;border-radius:8px;
- background:#c5a45b;color:#111;font-weight:bold;
- font-size:15px;margin-top:16px;
-}
-.result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.box{background:#111;padding:15px;border-radius:9px}
+body{margin:0;background:#101114;color:#eee;font-family:-apple-system,sans-serif;padding:16px}
+.app{max-width:850px;margin:auto}
+header{padding:20px 0;border-bottom:1px solid #444}
+h1{color:#d6b76a;margin:0;font-size:27px}
+.sub{color:#888;font-size:11px;margin-top:6px}
+.card{background:#1c1d21;border:1px solid #383838;border-radius:14px;padding:17px;margin-top:17px}
+h2{font-size:16px;color:#d6b76a;margin:0 0 15px}
+input{width:100%;background:#101114;color:white;border:1px solid #444;border-radius:7px;padding:11px;font-size:15px}
+label{font-size:12px;color:#aaa;display:block;margin:10px 0 5px}
+button{background:#c5a45b;color:#111;border:0;border-radius:7px;padding:12px;font-weight:bold;margin-top:12px;cursor:pointer}
+button.secondary{background:#333;color:white}
+button.danger{background:#733b3b;color:white}
+button.small{padding:8px;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product{background:#151619;border:1px solid #393939;padding:14px;border-radius:10px;margin-bottom:12px}
+.product h3{color:#d6b76a;font-size:14px;margin:0}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#101114;padding:13px;border-radius:8px}
 .box small{color:#999}
-.box strong{display:block;font-size:20px;margin-top:8px;color:#d6b76a}
+.box strong{display:block;color:#d6b76a;font-size:20px;margin-top:7px;overflow-wrap:anywhere}
 .big{grid-column:1/-1}
-.big strong{font-size:32px}
-.history-item{border-bottom:1px solid #333;padding:12px 0;font-size:13px}
-.secondary{background:#333;color:white}
+.big strong{font-size:30px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border-bottom:1px solid #444;padding:10px 5px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.history{border-bottom:1px solid #444;padding:12px 0;font-size:13px}
+@media(min-width:600px){.row{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="app">
 
 <header>
 <h1>買取利益 PRO</h1>
-<div class="sub">PURCHASE PROFIT MANAGEMENT SYSTEM</div>
+<div class="sub">PURCHASE PROFIT MANAGEMENT SYSTEM 2.0</div>
 </header>
 
 <div class="card">
-<h2>商品情報</h2>
-
-<label>商品名</label>
-<input id="name" placeholder="商品名を入力">
-
-<div class="grid">
-<div>
-<label>販売予定価格（円）</label>
-<input id="sale" type="number" value="100000">
+<h2>共通経費設定</h2>
+<div class="row">
+<div><label>販売手数料（％）</label><input id="rate" type="number" value="5"></div>
+<div><label>固定手数料（円）</label><input id="fixed" type="number" value="0"></div>
+<div><label>送料（円）</label><input id="shipping" type="number" value="1000"></div>
+<div><label>その他経費（円）</label><input id="other" type="number" value="0"></div>
 </div>
-<div>
-<label>買取価格（円）</label>
-<input id="buy" type="number" value="75000">
-</div>
-</div>
-
-<h2 style="margin-top:25px">経費設定</h2>
-
-<div class="grid">
-<div>
-<label>固定手数料（円）</label>
-<input id="fixed" type="number" value="0">
-</div>
-<div>
-<label>販売手数料（％）</label>
-<input id="rate" type="number" value="5" step="0.1">
-</div>
-<div>
-<label>送料（円）</label>
-<input id="shipping" type="number" value="1000">
-</div>
-<div>
-<label>その他経費（円）</label>
-<input id="other" type="number" value="0">
-</div>
-</div>
-
-<button onclick="calculate()">利益を計算する</button>
 </div>
 
 <div class="card">
-<h2>計算結果</h2>
+<h2>商品登録・査定</h2>
+<div id="products"></div>
+<button onclick="addProduct()">＋ 商品を追加</button>
+</div>
+
+<div class="card">
+<h2>総合集計</h2>
 <div class="result">
-<div class="box big">
-<small>最終利益</small>
-<strong id="profit">19,000円</strong>
+<div class="box"><small>合計販売予定額</small><strong id="totalSale">0円</strong></div>
+<div class="box"><small>合計買取額</small><strong id="totalBuy">0円</strong></div>
+<div class="box"><small>合計経費</small><strong id="totalExpense">0円</strong></div>
+<div class="box big"><small>合計最終利益</small><strong id="totalProfit">0円</strong></div>
+<div class="box"><small>全体利益率</small><strong id="totalMargin">0%</strong></div>
+<div class="box"><small>登録商品数</small><strong id="count">0件</strong></div>
 </div>
-<div class="box">
-<small>利益率（売価基準）</small>
-<strong id="margin">19.0%</strong>
+<button onclick="calculate()">全商品を再計算</button>
+<button class="secondary" onclick="saveAll()">全商品を履歴保存</button>
 </div>
-<div class="box">
-<small>経費合計</small>
-<strong id="expenses">6,000円</strong>
-</div>
+
+<div class="card">
+<h2>利益率別・買取上限比較</h2>
+<p style="font-size:12px;color:#aaa">全商品の販売予定額と経費から逆算します。</p>
+<div class="scroll">
+<table>
+<thead><tr><th>目標利益率</th><th>買取上限合計</th></tr></thead>
+<tbody id="simulation"></tbody>
+</table>
 </div>
 </div>
 
 <div class="card">
-<h2>買取上限額の逆算</h2>
-<label>目標利益率（％）</label>
-<input id="target" type="number" value="10">
-<button onclick="reverse()">買取上限額を計算</button>
-<div class="box" style="margin-top:15px">
-<small>目標利益率を達成できる買取上限</small>
-<strong id="maxbuy">---</strong>
-</div>
-</div>
-
-<div class="card">
-<h2>計算履歴</h2>
-<button onclick="saveHistory()">この計算を保存</button>
+<h2>査定履歴</h2>
 <button class="secondary" onclick="exportCSV()">CSV出力</button>
+<button class="danger" onclick="clearHistory()">履歴削除</button>
 <div id="history"></div>
 </div>
 
 </div>
 
 <script>
-let histories=JSON.parse(localStorage.getItem('histories')||'[]');
-
-const num=id=>Number(document.getElementById(id).value)||0;
+const $=id=>document.getElementById(id);
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const num=id=>Number($(id).value)||0;
 
-function values(){
- let sale=num('sale');
- let buy=num('buy');
- let fixed=num('fixed');
- let rate=num('rate');
- let shipping=num('shipping');
- let other=num('other');
- let fee=sale*rate/100+fixed;
- let expenses=fee+shipping+other;
- let profit=sale-buy-expenses;
- return {sale,buy,fixed,rate,shipping,other,fee,expenses,profit};
+let products=[];
+let history=JSON.parse(localStorage.getItem('kaitoriHistory')||'[]');
+
+function addProduct(name='',sale='',buy=''){
+products.push({name,sale,buy});
+render();
+}
+
+function render(){
+$('products').innerHTML=products.map((p,i)=>`
+<div class="product">
+<h3>商品 ${i+1}</h3>
+<label>商品名</label>
+<input placeholder="商品名" value="${escapeHTML(p.name)}" onchange="products[${i}].name=this.value;calculate()">
+<div class="row">
+<div><label>販売予定価格（円）</label><input type="number" value="${p.sale}" onchange="products[${i}].sale=this.value;calculate()"></div>
+<div><label>買取価格（円）</label><input type="number" value="${p.buy}" onchange="products[${i}].buy=this.value;calculate()"></div>
+</div>
+<div style="margin-top:12px;color:#aaa;font-size:12px" id="result${i}"></div>
+<button class="danger small" onclick="removeProduct(${i})">商品削除</button>
+</div>`).join('');
+calculate();
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function removeProduct(i){
+products.splice(i,1);
+render();
 }
 
 function calculate(){
- let v=values();
- document.getElementById('profit').textContent=yen(v.profit);
- document.getElementById('margin').textContent=
- (v.sale? (v.profit/v.sale*100):0).toFixed(1)+'%';
- document.getElementById('expenses').textContent=yen(v.expenses);
- reverse();
+let rate=num('rate');
+let fixed=num('fixed');
+let shipping=num('shipping');
+let other=num('other');
+
+let totalSale=0,totalBuy=0,totalExpense=0,totalProfit=0;
+
+products.forEach((p,i)=>{
+let sale=Number(p.sale)||0;
+let buy=Number(p.buy)||0;
+let fee=sale*rate/100+fixed;
+let expense=fee+shipping+other;
+let profit=sale-buy-expense;
+let margin=sale?profit/sale*100:0;
+
+totalSale+=sale;
+totalBuy+=buy;
+totalExpense+=expense;
+totalProfit+=profit;
+
+let el=$('result'+i);
+if(el)el.innerHTML='利益：<b style="color:#d6b76a">'+yen(profit)+'</b> ／ 利益率：'+margin.toFixed(1)+'%';
+});
+
+$('totalSale').textContent=yen(totalSale);
+$('totalBuy').textContent=yen(totalBuy);
+$('totalExpense').textContent=yen(totalExpense);
+$('totalProfit').textContent=yen(totalProfit);
+$('totalMargin').textContent=(totalSale?totalProfit/totalSale*100:0).toFixed(1)+'%';
+$('count').textContent=products.length+'件';
+
+$('simulation').innerHTML=[10,15,20].map(r=>{
+let max=totalSale-totalExpense-totalSale*r/100;
+return `<tr><td>${r}%</td><td>${yen(max)}</td></tr>`;
+}).join('');
 }
 
-function reverse(){
- let v=values();
- let target=num('target');
- let max=v.sale-v.expenses-v.sale*target/100;
- document.getElementById('maxbuy').textContent=yen(max);
-}
-
-function saveHistory(){
- let v=values();
- histories.unshift({
- name:document.getElementById('name').value||'商品名なし',
- sale:v.sale,buy:v.buy,profit:v.profit,
- date:new Date().toLocaleString('ja-JP')
- });
- histories=histories.slice(0,100);
- localStorage.setItem('histories',JSON.stringify(histories));
- showHistory();
+function saveAll(){
+if(!products.length)return alert('商品を登録してください');
+products.forEach(p=>{
+let sale=Number(p.sale)||0;
+let buy=Number(p.buy)||0;
+let expense=sale*num('rate')/100+num('fixed')+num('shipping')+num('other');
+history.unshift({
+name:p.name||'商品名なし',
+sale,buy,expense,
+profit:sale-buy-expense,
+date:new Date().toLocaleString('ja-JP')
+});
+});
+history=history.slice(0,300);
+localStorage.setItem('kaitoriHistory',JSON.stringify(history));
+showHistory();
+alert('履歴を保存しました');
 }
 
 function showHistory(){
- document.getElementById('history').innerHTML=histories.map(h=>
- `<div class="history-item">
- ${h.name}<br>${h.date}<br>
- 販売 ${yen(h.sale)} / 買取 ${yen(h.buy)}
- <br>利益 <b style="color:#d6b76a">${yen(h.profit)}</b>
- </div>`
- ).join('');
+$('history').innerHTML=history.map(h=>`
+<div class="history">
+<b style="color:#d6b76a">${escapeHTML(h.name)}</b><br>
+${h.date}<br>
+販売：${yen(h.sale)} ／ 買取：${yen(h.buy)}<br>
+利益：<b>${yen(h.profit)}</b>
+</div>`).join('')||'履歴はありません';
 }
 
 function exportCSV(){
- let rows=[['商品名','販売価格','買取価格','利益','日時']];
- histories.forEach(h=>rows.push([h.name,h.sale,h.buy,h.profit,h.date]));
- let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
- let a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download='買取利益履歴.csv';
- a.click();
- URL.revokeObjectURL(a.href);
+let rows=[['商品名','販売価格','買取価格','経費','利益','日時']];
+history.forEach(h=>rows.push([h.name,h.sale,h.buy,h.expense,h.profit,h.date]));
+let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='買取利益PRO_履歴.csv';
+a.click();
+URL.revokeObjectURL(a.href);
 }
 
-calculate();
+function clearHistory(){
+if(!confirm('履歴をすべて削除しますか？'))return;
+history=[];
+localStorage.removeItem('kaitoriHistory');
+showHistory();
+}
+
+addProduct();
+addProduct();
 showHistory();
 </script>
 </body>
