@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買取利益PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101114;color:#eee;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ padding:20px;
+}
+header{border-bottom:1px solid #393939;padding-bottom:18px}
+h1{color:#d6b76a;font-size:25px;margin:0}
+.sub{color:#888;font-size:12px;margin-top:6px}
+.container{max-width:650px;margin:auto}
+.card{
+ background:#1c1d21;border:1px solid #333;
+ border-radius:14px;padding:18px;margin-top:18px;
+}
+h2{font-size:16px;color:#d6b76a;margin:0 0 18px}
+label{display:block;font-size:13px;color:#aaa;margin:13px 0 6px}
+input{
+ width:100%;padding:13px;border-radius:8px;
+ border:1px solid #444;background:#111;color:white;
+ font-size:16px;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ width:100%;padding:14px;border:0;border-radius:8px;
+ background:#c5a45b;color:#111;font-weight:bold;
+ font-size:15px;margin-top:16px;
+}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#111;padding:15px;border-radius:9px}
+.box small{color:#999}
+.box strong{display:block;font-size:20px;margin-top:8px;color:#d6b76a}
+.big{grid-column:1/-1}
+.big strong{font-size:32px}
+.history-item{border-bottom:1px solid #333;padding:12px 0;font-size:13px}
+.secondary{background:#333;color:white}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>買取利益 PRO</h1>
+<div class="sub">PURCHASE PROFIT MANAGEMENT SYSTEM</div>
+</header>
+
+<div class="card">
+<h2>商品情報</h2>
+
+<label>商品名</label>
+<input id="name" placeholder="商品名を入力">
+
+<div class="grid">
+<div>
+<label>販売予定価格（円）</label>
+<input id="sale" type="number" value="100000">
+</div>
+<div>
+<label>買取価格（円）</label>
+<input id="buy" type="number" value="75000">
+</div>
+</div>
+
+<h2 style="margin-top:25px">経費設定</h2>
+
+<div class="grid">
+<div>
+<label>固定手数料（円）</label>
+<input id="fixed" type="number" value="0">
+</div>
+<div>
+<label>販売手数料（％）</label>
+<input id="rate" type="number" value="5" step="0.1">
+</div>
+<div>
+<label>送料（円）</label>
+<input id="shipping" type="number" value="1000">
+</div>
+<div>
+<label>その他経費（円）</label>
+<input id="other" type="number" value="0">
+</div>
+</div>
+
+<button onclick="calculate()">利益を計算する</button>
+</div>
+
+<div class="card">
+<h2>計算結果</h2>
+<div class="result">
+<div class="box big">
+<small>最終利益</small>
+<strong id="profit">19,000円</strong>
+</div>
+<div class="box">
+<small>利益率（売価基準）</small>
+<strong id="margin">19.0%</strong>
+</div>
+<div class="box">
+<small>経費合計</small>
+<strong id="expenses">6,000円</strong>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>買取上限額の逆算</h2>
+<label>目標利益率（％）</label>
+<input id="target" type="number" value="10">
+<button onclick="reverse()">買取上限額を計算</button>
+<div class="box" style="margin-top:15px">
+<small>目標利益率を達成できる買取上限</small>
+<strong id="maxbuy">---</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>計算履歴</h2>
+<button onclick="saveHistory()">この計算を保存</button>
+<button class="secondary" onclick="exportCSV()">CSV出力</button>
+<div id="history"></div>
+</div>
+
+</div>
+
+<script>
+let histories=JSON.parse(localStorage.getItem('histories')||'[]');
+
+const num=id=>Number(document.getElementById(id).value)||0;
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+
+function values(){
+ let sale=num('sale');
+ let buy=num('buy');
+ let fixed=num('fixed');
+ let rate=num('rate');
+ let shipping=num('shipping');
+ let other=num('other');
+ let fee=sale*rate/100+fixed;
+ let expenses=fee+shipping+other;
+ let profit=sale-buy-expenses;
+ return {sale,buy,fixed,rate,shipping,other,fee,expenses,profit};
+}
+
+function calculate(){
+ let v=values();
+ document.getElementById('profit').textContent=yen(v.profit);
+ document.getElementById('margin').textContent=
+ (v.sale? (v.profit/v.sale*100):0).toFixed(1)+'%';
+ document.getElementById('expenses').textContent=yen(v.expenses);
+ reverse();
+}
+
+function reverse(){
+ let v=values();
+ let target=num('target');
+ let max=v.sale-v.expenses-v.sale*target/100;
+ document.getElementById('maxbuy').textContent=yen(max);
+}
+
+function saveHistory(){
+ let v=values();
+ histories.unshift({
+ name:document.getElementById('name').value||'商品名なし',
+ sale:v.sale,buy:v.buy,profit:v.profit,
+ date:new Date().toLocaleString('ja-JP')
+ });
+ histories=histories.slice(0,100);
+ localStorage.setItem('histories',JSON.stringify(histories));
+ showHistory();
+}
+
+function showHistory(){
+ document.getElementById('history').innerHTML=histories.map(h=>
+ `<div class="history-item">
+ ${h.name}<br>${h.date}<br>
+ 販売 ${yen(h.sale)} / 買取 ${yen(h.buy)}
+ <br>利益 <b style="color:#d6b76a">${yen(h.profit)}</b>
+ </div>`
+ ).join('');
+}
+
+function exportCSV(){
+ let rows=[['商品名','販売価格','買取価格','利益','日時']];
+ histories.forEach(h=>rows.push([h.name,h.sale,h.buy,h.profit,h.date]));
+ let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='買取利益履歴.csv';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+calculate();
+showHistory();
+</script>
+</body>
+</html>
